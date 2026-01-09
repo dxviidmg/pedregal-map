@@ -4,7 +4,7 @@ import L, { Icon } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 // Tipos
-type LocationStatus = "ok" | "warning" | "error";
+type LocationStatus = "A" | "U" | "V";
 
 interface Location {
   id: number;
@@ -14,8 +14,12 @@ interface Location {
   status: LocationStatus;
 }
 
+// Centro del mapa
+type Center = [number, number];
+
 interface MapProps {
   locations: Location[];
+  center: Center;
 }
 
 // Iconos
@@ -46,43 +50,56 @@ const blueIcon = new L.Icon({
   iconAnchor: [12, 41],
 });
 
+
+const blackIcon = new L.Icon({
+  iconUrl:
+    "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-black.png",
+  shadowUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+});
+
+
 // Función para obtener icono según estado
-const getIcon = (status: LocationStatus): Icon => {
-  switch (status) {
-    case "ok":
+const getIcon = (category: LocationStatus): Icon => {
+  switch (category) {
+    case "A":
       return greenIcon;
-    case "warning":
+    case "U":
       return blueIcon;
-    case "error":
+    case "V":
       return redIcon;
     default:
-      return blueIcon;
+      return blackIcon;
   }
 };
 
 // Componente Map
-const Map: React.FC<MapProps> = ({ locations }) => {
+const Map: React.FC<MapProps> = ({ locations, center }) => {
   return (
     <MapContainer
-      center={[19.4326, -99.1332]}
-      zoom={12}
+      center={center}
+      zoom={15}
       style={{ height: "100%", width: "100%" }}
     >
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
-      {locations.map((loc) => (
-        <Marker
-          key={loc.id}
-          position={[loc.lat, loc.lng]}
-          icon={getIcon(loc.status)}
-        >
-          <Popup>
-            <strong>{loc.name}</strong>
-            <br />
-            Estado: {loc.status}
-          </Popup>
-        </Marker>
-      ))}
+      {locations
+        .filter(loc => loc.lat != null && loc.lng != null)
+        .map((loc) => (
+          <Marker
+            key={loc.id}
+            position={[loc.lat, loc.lng]}
+            icon={getIcon(loc.category)}
+          >
+            <Popup>
+              <strong>#{loc.id} {loc.title}</strong>
+              <br />
+              Desc: {loc.description}
+            </Popup>
+          </Marker>
+        ))}
     </MapContainer>
   );
 };
