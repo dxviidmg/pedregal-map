@@ -4,6 +4,7 @@ import viteLogo from '/vite.svg'
 import './App.css'
 import Map from './components/map/Map'
 import { getIncidents } from './components/apis/incidents'
+import { CustomTable } from './components/table/Table'
 
 type Coords = {
   latitude: number
@@ -92,22 +93,27 @@ function App() {
         )}
       </div>
 
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
+        <CustomTable columns={[
+  {
+    accessorKey: "id",
+    header: "ID",
+  },
+  {
+    accessorKey: "name",
+    header: "Nombre",
+  },
+  {
+    accessorKey: "age",
+    header: "Edad",
+  },
+  {
+    accessorKey: "role",
+    header: "Rol",
+  },
+]} data={incidentsMap}></CustomTable>
 
-      <h1>Vite + React</h1>
 
-      <div className="card">
-        <button onClick={() => setCount(count + 1)}>
-          count is {count}
-        </button>
-      </div>
+
     </>
   )
 }
